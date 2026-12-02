@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Technova Mezclas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#0B1A2E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mezclas">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, herramienta de campo para el piloto
+   IDEA la interfaz de misión de Technova: panel Deep Navy, datos en monoespaciada, un nodo verde por elemento
+   PICTURE el tanque de la mezcla, que sube a medida que el piloto marca cada paso
+   COLOUR Deep Navy #0B1A2E base, Graphite #2E3947 estructura, Silver #C0C7D1 líneas y datos, White texto, Nova Green #7CFF3D solo acento
+   TYPE Inter (Display en tamaños grandes) + DejaVu Sans Mono para cifras
+   LAYOUT una columna de 640px; logotipo y pestañas arriba, barra de resumen fija abajo */
+:root{color-scheme:dark;--navy:#0B1A2E;--panel:#112338;--graph:#2E3947;--silver:#C0C7D1;--mute:#8E99A8;--ink:#FFFFFF;--nova:#7CFF3D;--red:#FF6B5A;--mono:"DejaVu Sans Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--navy);color:var(--ink);font:16px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-optical-sizing:auto;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.top{position:relative;overflow:hidden;border-bottom:1px solid var(--graph);padding-top:calc(env(safe-area-inset-top,0px) + 16px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.topo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wrap{max-width:640px;margin:0 auto;position:relative}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand img{width:150px;height:auto;display:block}
+.brand .sub{font-size:13px;color:var(--silver);margin-top:6px;letter-spacing:.02em}
+.net{display:flex;align-items:center;gap:6px;font:500 12px/1 var(--mono);color:var(--silver);white-space:nowrap;border:1px solid var(--graph);border-radius:99px;padding:6px 10px;background:var(--navy)}
+.net i{width:7px;height:7px;border-radius:50%;background:var(--nova)}
+.net.off i{background:var(--silver)}
+.tabs{display:flex;gap:2px;margin-top:16px}
+.tabs button{flex:1;background:transparent;border:0;color:var(--mute);font:600 13px/1 Inter,sans-serif;padding:8px 2px 12px;border-bottom:2px solid transparent;cursor:pointer;display:grid;justify-items:center;gap:6px;min-height:58px}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--nova)}
+main{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));padding-bottom:130px}
+section{padding-top:20px}
+.lbl{font:600 12px/1.2 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--nova);margin:26px 0 10px}
+.lbl:first-child{margin-top:4px}
+label{display:block;font-size:13px;color:var(--silver);margin-bottom:5px}
+input,select{font:16px/1.2 Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--graph);border-radius:10px;padding:11px 12px;width:100%;min-height:48px}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--silver) 50%),linear-gradient(135deg,var(--silver) 50%,transparent 50%);background-position:calc(100% - 17px) 21px,calc(100% - 12px) 21px;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
+input::placeholder{color:var(--mute)}
+input:focus,select:focus{outline:2px solid var(--nova);outline-offset:0;border-color:transparent}
+.num{font:600 22px/1.1 var(--mono);font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.btn{font:600 16px/1 Inter,sans-serif;border-radius:12px;padding:14px 16px;border:0;cursor:pointer;min-height:50px}
+.pri{background:var(--ink);color:var(--navy)}
+.sec{background:var(--graph);color:var(--ink)}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--graph)}
+.link{background:transparent;border:0;color:var(--silver);font:500 14px/1 Inter,sans-serif;padding:8px 4px;min-height:40px;cursor:pointer}
+.link.del{color:var(--red)}
+.link.save{color:var(--nova)}
+.btn:active,.link:active{transform:translateY(1px)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>.btn{flex:1}
+.prod{background:var(--panel);border:1px solid var(--graph);border-radius:16px;padding:14px;margin-bottom:12px}
+.prod .head{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.prod .head input{font-weight:600;background:var(--navy)}
+.prod select,.prod .grid3 input{background:var(--navy)}
+.node{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 14px/1 var(--mono);border:2px solid var(--nova);color:var(--nova)}
+.out{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--graph);font-size:13px;color:var(--silver)}
+.out b{color:var(--ink);font:600 17px/1 var(--mono);margin-left:4px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--graph);padding:12px max(4vw,16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(4vw,16px,env(safe-area-inset-left,0px));z-index:5}
+.bar .wrap{display:flex;gap:14px;align-items:center;justify-content:space-between}
+.bar .k{font:600 11px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--silver);margin-bottom:5px}
+.bar .v{font:600 19px/1.15 var(--mono);white-space:nowrap}
+.bar .btn{background:var(--nova);color:var(--navy);flex:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;border:1px solid var(--graph);background:transparent;color:var(--silver);border-radius:99px;padding:10px 14px;font:500 14px/1 var(--mono);cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--navy);border-color:var(--ink)}
+.mixhead{display:grid;grid-template-columns:100px minmax(0,1fr);gap:18px;align-items:center;margin:16px 0 6px;background:var(--panel);border:1px solid var(--graph);border-radius:16px;padding:14px}
+.tank{height:150px}
+.tank svg{width:100%;height:100%;display:block}
+.big{font:600 42px/1 var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.big small{font-size:20px;color:var(--silver)}
+.kicker{font:600 12px/1.2 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--nova);margin-bottom:8px}
+.prog{font:500 13px/1.3 var(--mono);color:var(--silver);margin-top:10px}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:start;padding:15px 2px;border-bottom:1px solid var(--graph);cursor:pointer}
+.steps li.done .what,.steps li.done .amt{color:var(--mute)}
+.steps li.done .what{text-decoration:line-through}
+.box{width:36px;height:36px;border-radius:50%;border:2px solid var(--graph);display:grid;place-items:center;font:700 14px/1 var(--mono);color:var(--silver)}
+.steps li:not(.done) .box{border-color:var(--silver);color:var(--ink)}
+li.done .box{border-color:var(--nova);color:var(--nova)}
+.what{font-weight:600;font-size:17px;line-height:1.25}
+.how{font-size:13px;color:var(--mute);margin-top:4px}
+.how b{font:600 12px/1 var(--mono);color:var(--silver);margin-right:4px}
+.amt{text-align:right;font:600 23px/1.1 var(--mono);white-space:nowrap}
+.amt small{display:block;font-size:12px;font-weight:400;color:var(--mute);margin-top:4px}
+.list{list-style:none;padding:0;margin:0}
+.list li{padding:14px 0;border-bottom:1px solid var(--graph);display:flex;gap:10px;justify-content:space-between;align-items:center}
+.list .t{font-weight:600}
+.list .s{font-size:13px;color:var(--mute);margin-top:2px}
+.list .d{font:12px/1.4 var(--mono);color:var(--silver)}
+.empty{padding:28px 20px;text-align:center;color:var(--mute);border:1px dashed var(--graph);border-radius:16px;font-size:14px}
+details{border-top:1px solid var(--graph);margin-top:18px;padding:14px 0}
+summary{font-weight:600;cursor:pointer}
+.guide{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.guide td{padding:8px 4px;border-top:1px solid var(--graph);vertical-align:top;color:var(--silver)}
+.guide td:first-child{font:700 13px/1.3 var(--mono);color:var(--nova);width:28px}
+.guide td:nth-child(2){color:var(--ink);font-weight:500}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--navy);padding:10px 16px;border-radius:10px;font-size:15px;font-weight:500;z-index:9;white-space:nowrap}
+.lock{position:fixed;inset:0;z-index:20;background:var(--navy);display:grid;place-items:center;padding:24px max(6vw,16px)}
+.lock .in{width:100%;max-width:360px;text-align:left}
+.lock img{width:170px;display:block;margin-bottom:28px}
+.lock h2{font:600 28px/1.1 Inter,sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+.lock p{color:var(--silver);font-size:15px;margin:0 0 22px}
+.lock input{font:600 30px/1 var(--mono);letter-spacing:.3em;text-align:center;margin-bottom:12px}
+.lock .btn{width:100%}
+.lock .err{color:var(--red);font-size:14px;min-height:20px;margin-top:10px}
+.who{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;padding-top:14px;border-top:1px solid var(--graph);font-size:14px;color:var(--silver)}
+@media(max-width:420px){.grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.big{font-size:36px}.brand img{width:128px}}
+</style>
+</head>
+<body>
+<div class="lock" id="lock" hidden><form class="in" id="lockForm"><img src="logo-negativo.png" alt="Technova"><h2>Código de acceso</h2><p>Escriba el código que le dio Technova. Solo se pide la primera vez en este celular.</p><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Código de acceso"><button class="btn pri" type="submit">Entrar</button><div class="err" id="lockErr"></div></form></div>
+<header class="top">
+  <svg class="topo" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 160"><g fill="none" stroke="#7CFF3D" stroke-opacity=".09" stroke-width="1">
+    <path d="M-10 40C40 20 70 60 120 45S200 10 250 30 330 70 410 40"/><path d="M-10 62C45 42 80 82 128 66S205 34 255 52 335 92 410 62"/><path d="M-10 86C50 66 88 104 136 90S210 58 262 76 340 114 410 84"/><path d="M-10 110C55 92 96 128 144 114S215 84 268 100 345 136 410 108"/><path d="M-10 134C60 118 104 150 152 138S220 110 274 124 350 158 410 132"/><path d="M290 8c20 6 34 22 30 38s-30 18-44 6-6-50 14-44z"/></g></svg>
+  <div class="wrap">
+  <div class="brand"><div><img src="logo-negativo.png" alt="Technova"><div class="sub">Calculadora de mezclas · dron</div></div><div class="net" id="net"><i></i><span>Listo</span></div></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-t="lote" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M6 5l13 2-2 12-13-2z"/><circle cx="19" cy="7" r="2" fill="#7CFF3D" stroke="none"/></svg>Lote</button>
+    <button role="tab" data-t="mezclar" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 10.5a6 6 0 0 1-12 0C6 10 9 7 12 3z"/><circle cx="12" cy="14" r="2" fill="#7CFF3D" stroke="none"/></svg>Mezclar</button>
+    <button role="tab" data-t="productos" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 4l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4M4 16l8 4 8-4"/><circle cx="12" cy="8" r="1.6" fill="#7CFF3D" stroke="none"/></svg>Productos</button>
+    <button role="tab" data-t="historial" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 20v-3M10 20v-6M15 20v-9M20 20v-8"/><circle cx="20" cy="7" r="2" fill="#7CFF3D" stroke="none"/></svg>Historial</button>
+  </nav>
+</div></header>
+
+<main><div class="wrap">
+<section id="t-lote">
+  <div class="lbl">Datos del lote</div>
+  <div class="grid2">
+    <div><label for="lote">Lote o cliente</label><input id="lote" placeholder="Ej. Lote B-07"></div>
+    <div><label for="piloto">Piloto</label><input id="piloto" placeholder="Nombre"></div>
+  </div>
+  <div class="grid3" style="margin-top:12px">
+    <div><label for="ha">Hectáreas</label><input id="ha" class="num" inputmode="decimal"></div>
+    <div><label for="lha">Caldo L/ha</label><input id="lha" class="num" inputmode="decimal"></div>
+    <div><label for="lmez">Litros por mezcla</label><input id="lmez" class="num" inputmode="decimal"></div>
+  </div>
+  <p class="note">Decimales con coma o con punto: 0,2 o 0.2.</p>
+
+  <div class="lbl">Productos</div>
+  <div id="items"></div>
+  <div class="row">
+    <button class="btn sec" id="addNew">+ Producto nuevo</button>
+    <select id="addLib" aria-label="Agregar de mis productos" style="flex:1"></select>
+  </div>
+</section>
+
+<section id="t-mezclar" hidden>
+  <div class="chips" id="mixChips"></div>
+  <div class="mixhead">
+    <div class="tank" id="tank"></div>
+    <div><div class="kicker" id="mixLabel"></div><div class="big" id="mixLit"></div><div class="prog" id="mixProg"></div></div>
+  </div>
+  <ul class="steps" id="steps"></ul>
+  <div class="row" style="margin-top:16px">
+    <button class="btn ghost" id="resetMix">Reiniciar pasos</button>
+    <button class="btn pri" id="nextMix">Mezcla lista</button>
+  </div>
+  <details>
+    <summary>Reglas y orden por formulación</summary>
+    <p class="note">Un producto a la vez y esperar que se disperse. Prueba de jarra con mezclas nuevas. Agua limpia. Aplicar el mismo día. La etiqueta del producto manda sobre esta guía.</p>
+    <div style="overflow-x:auto"><table class="guide" id="guide"></table></div>
+  </details>
+  <button class="btn sec" id="saveApp" style="width:100%;margin-top:6px">Guardar aplicación en el historial</button>
+</section>
+
+<section id="t-productos" hidden>
+  <div class="lbl">Mis productos</div>
+  <p class="note" style="margin:0 0 10px">Aparecen en "De mis productos" con formulación y dosis listas. Se guardan en este celular.</p>
+  <ul class="list" id="lib"></ul>
+  <div class="who"><span id="whoName"></span><button class="link del" id="logout">Cerrar sesión</button></div>
+</section>
+
+<section id="t-historial" hidden>
+  <div class="lbl">Aplicaciones guardadas</div>
+  <ul class="list" id="hist"></ul>
+  <div class="row" style="margin-top:14px"><button class="btn ghost" id="csv">Descargar CSV</button></div>
+  <a id="csvLink" hidden></a>
+</section>
+</div></main>
+
+<div class="bar"><div class="wrap">
+  <div><div class="k">Caldo total</div><div class="v" id="bTot">–</div></div>
+  <div><div class="k">Mezclas</div><div class="v" id="bMix" style="font-size:15px;white-space:normal">–</div></div>
+  <button class="btn" id="goMix">Mezclar</button>
+</div></div>
+
+<script>
+{
+const FORMS=[
+ ["Acondicionador / pH",1,"Primero, con el tanque a 1/2 o 2/3 de agua y agitando"],
+ ["Antiespumante",1,"Al inicio, si el agua hace mucha espuma"],
+ ["WSB - Bolsa hidrosoluble",2,"Echar la bolsa entera y esperar que se disuelva"],
+ ["WG - Granulado dispersable",3,"Premezclar en un balde con agua hasta deshacer grumos"],
+ ["WP - Polvo mojable",3,"Premezclar en un balde; ojo, tapa filtros y boquillas"],
+ ["SP - Polvo soluble",3,"Premezclar en un balde hasta que se disuelva"],
+ ["SC - Suspensión concentrada",4,"Agitar bien el envase antes de echar"],
+ ["SE - Suspoemulsión",4,"Agitar bien el envase antes de echar"],
+ ["CS - Cápsulas en suspensión",4,"Agitar bien el envase antes de echar"],
+ ["OD - Dispersión en aceite",4,"Agitar bien el envase antes de echar"],
+ ["EC - Concentrado emulsionable",5,"Echar despacio con agitación"],
+ ["EW - Emulsión en agua",5,"Echar despacio con agitación"],
+ ["SL - Líquido soluble",6,"Echar directo"],
+ ["Fertilizante foliar",7,"Después de los agroquímicos"],
+ ["Coadyuvante / adherente",8,"De último. Su dosis suele ir por litro o por 100 L de agua"]];
+const TIPOS=["Insecticida","Fungicida","Foliar","Herbicida","Coadyuvante","Otro"];
+const UNITS=["cc","L","g","kg"];
+const POR=[["ha","por hectárea"],["L","por litro de agua"],["100L","por 100 L de agua"]];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const n=parseFloat(String(v??"").replace(/\s/g,"").replace(",","."));return isFinite(n)?n:NaN};
+const fmt=(n,d)=>isFinite(n)?n.toLocaleString("es-CO",{maximumFractionDigits:d,minimumFractionDigits:0}):"–";
+const form=f=>FORMS.find(x=>x[0]===f);
+const code=f=>{const x=form(f);return x?x[0].split(" - ")[0]:""};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const load=(k,d)=>{try{const v=localStorage.getItem("tn_"+k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem("tn_"+k,JSON.stringify(v))}catch(e){}};
+
+let job=load("job",{lote:"",piloto:"",ha:"1.32",lha:"49.95",lmez:"34",items:[{id:uid(),name:"Nativo",form:"SC - Suspensión concentrada",tipo:"Fungicida",dose:"200",unit:"cc",por:"ha"}]});
+let lib=load("lib",[{id:uid(),name:"Nativo",form:"SC - Suspensión concentrada",tipo:"Fungicida",dose:"200",unit:"cc",por:"ha"}]);
+let hist=load("hist",[]);
+let mixIdx=0,done={};
+
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+function amtFmt(v,u){if(!isFinite(v))return"–";const small=u==="cc"||u==="g";return fmt(v,small?(v>=100?0:1):2)+" "+u}
+function conv(v,u){if(u==="cc"&&v>=1000)return"= "+fmt(v/1000,2)+" L";if(u==="g"&&v>=1000)return"= "+fmt(v/1000,2)+" kg";return""}
+
+function calc(){
+  const ha=num(job.ha),lha=num(job.lha),lm=num(job.lmez);
+  const tot=ha*lha;
+  let mixes=[];
+  if(tot>0&&lm>0){const n=Math.floor(tot/lm+1e-9);for(let i=0;i<n;i++)mixes.push(lm);const r=Math.round((tot-n*lm)*10)/10;if(r>=0.1)mixes.push(r);}
+  const items=job.items.filter(it=>it.name||num(it.dose)>0).map(it=>{
+    const d=num(it.dose),f=form(it.form);
+    const per=L=>it.por==="L"?d*L:it.por==="100L"?d*L/100:d*L/lha;
+    const total=it.por==="ha"?d*ha:it.por==="L"?d*tot:d*tot/100;
+    return{...it,d,paso:f?f[1]:9,how:f?f[2]:"Sin formulación: revise la etiqueta",total,per};
+  }).sort((a,b)=>a.paso-b.paso);
+  return{ha,lha,lm,tot,mixes,items};
+}
+function planText(m){if(!m.length)return"–";const full=m.filter(x=>x===m[0]).length;const last=m[m.length-1];return full+" de "+fmt(m[0],1)+" L"+(last!==m[0]?" + 1 de "+fmt(last,1)+" L":"")}
+
+function renderItems(){
+  $("#items").innerHTML=job.items.length?job.items.map(it=>{const f=form(it.form);return`
+  <div class="prod" data-id="${it.id}">
+    <div class="head"><div class="node" title="Paso de mezcla">${f?f[1]:"?"}</div>
+      <input data-f="name" value="${esc(it.name)}" placeholder="Nombre del producto" aria-label="Producto">
+      <button class="link del" data-act="del">Quitar</button></div>
+    <div class="grid2"><div><label>Formulación</label><select data-f="form"><option value="">Escoger…</option>${FORMS.map(x=>`<option ${x[0]===it.form?"selected":""}>${esc(x[0])}</option>`).join("")}</select></div>
+      <div><label>Tipo</label><select data-f="tipo">${TIPOS.map(x=>`<option ${x===it.tipo?"selected":""}>${x}</option>`).join("")}</select></div></div>
+    <div class="grid3" style="margin-top:10px"><div><label>Dosis</label><input data-f="dose" class="num" inputmode="decimal" value="${esc(it.dose)}"></div>
+      <div><label>Unidad</label><select data-f="unit">${UNITS.map(u=>`<option ${u===it.unit?"selected":""}>${u}</option>`).join("")}</select></div>
+      <div><label>Dosis por</label><select data-f="por">${POR.map(p=>`<option value="${p[0]}" ${p[0]===it.por?"selected":""}>${p[1]}</option>`).join("")}</select></div></div>
+    <div class="out"><span>Total<b data-o="total">–</b></span><span>Por mezcla<b data-o="per">–</b></span><button class="link save" data-act="star" style="margin-left:auto">Guardar en mis productos</button></div>
+  </div>`}).join(""):`<div class="empty">Agregue los productos de la mezcla.</div>`;
+  updateOut();
+}
+function updateOut(){
+  const c=calc();
+  document.querySelectorAll(".prod").forEach(el=>{
+    const it=c.items.find(x=>x.id===el.dataset.id);
+    el.querySelector('[data-o=total]').textContent=it&&it.d>0?amtFmt(it.total,it.unit):"–";
+    el.querySelector('[data-o=per]').textContent=it&&it.d>0&&c.lm>0?amtFmt(it.per(c.lm),it.unit):"–";
+    const f=form(job.items.find(x=>x.id===el.dataset.id).form);el.querySelector(".node").textContent=f?f[1]:"?";
+  });
+  $("#bTot").textContent=c.tot>0?fmt(c.tot,1)+" L":"–";
+  $("#bMix").textContent=planText(c.mixes);
+  save("job",job);
+}
+function renderLibSelect(){$("#addLib").innerHTML=`<option value="">+ De mis productos…</option>`+lib.map(p=>`<option value="${p.id}">${esc(p.name)} · ${esc(p.dose)} ${esc(p.unit)}</option>`).join("")}
+function renderLib(){
+  $("#lib").innerHTML=lib.length?lib.map(p=>`<li><div><div class="t">${esc(p.name)}</div><div class="s">${esc(p.tipo)} · ${esc(code(p.form)||"sin formulación")}</div><div class="d">${esc(p.dose)} ${esc(p.unit)} ${esc((POR.find(x=>x[0]===p.por)||POR[0])[1])}</div></div><div class="row" style="flex:none"><button class="btn sec" data-add="${p.id}" style="padding:10px 14px;min-height:42px">Usar</button><button class="link del" data-rm="${p.id}">Borrar</button></div></li>`).join(""):`<li class="empty">Todavía no hay productos guardados.</li>`;
+  renderLibSelect();
+}
+function renderMix(){
+  const c=calc();
+  if(mixIdx>=c.mixes.length)mixIdx=Math.max(0,c.mixes.length-1);
+  $("#mixChips").innerHTML=c.mixes.map((L,i)=>`<button class="chip" data-mix="${i}" aria-pressed="${i===mixIdx}">Mezcla ${i+1} · ${fmt(L,1)} L</button>`).join("");
+  $("#guide").innerHTML=FORMS.map(f=>`<tr><td>${f[1]}</td><td>${esc(f[0])}</td><td>${esc(f[2])}</td></tr>`).join("");
+  if(!c.mixes.length){$("#steps").innerHTML=`<li class="empty" style="display:block">Llene hectáreas, caldo por hectárea y litros por mezcla en la pestaña Lote.</li>`;$("#tank").innerHTML="";$("#mixLit").textContent="";$("#mixLabel").textContent="";$("#mixProg").textContent="";return}
+  const L=c.mixes[mixIdx];
+  const steps=[{k:"agua",what:"Agua inicial",how:"Llenar 2/3 y prender la agitación",a:fmt(L*2/3,1)+" L"}]
+    .concat(c.items.filter(i=>i.d>0).map(i=>({k:i.id,what:i.name||"Producto",c:code(i.form),how:i.how,a:amtFmt(i.per(L),i.unit),sub:conv(i.per(L),i.unit)})))
+    .concat([{k:"fin",what:"Completar con agua",how:"Hasta "+fmt(L,1)+" L y seguir agitando",a:fmt(L,1)+" L"}]);
+  const key="m"+mixIdx;done[key]=done[key]||{};
+  const nd=steps.filter(s=>done[key][s.k]).length;
+  $("#mixLabel").textContent="Mezcla "+(mixIdx+1)+" de "+c.mixes.length;
+  $("#mixLit").innerHTML=esc(fmt(L,1))+"<small> L</small>";
+  $("#mixProg").textContent=nd===steps.length?"Lista para cargar el dron":nd+" / "+steps.length+" pasos";
+  $("#steps").innerHTML=steps.map((s,i)=>`<li class="${done[key][s.k]?"done":""}" data-step="${esc(s.k)}"><div class="box">${done[key][s.k]?"✓":i+1}</div><div><div class="what">${esc(s.what)}</div><div class="how">${s.c?`<b>${esc(s.c)}</b>`:""}${esc(s.how)}</div></div><div class="amt">${esc(s.a)}${s.sub?`<small>${esc(s.sub)}</small>`:""}</div></li>`).join("");
+  drawTank(L,c.lm,nd/steps.length);
+}
+function drawTank(L,cap,p){
+  const W=100,H=150,top=16,bot=H-6,h=bot-top,frac=Math.min(1,L/Math.max(cap,L));
+  const full=bot-h*frac,lvl=bot-h*frac*Math.max(p,0.03);
+  $("#tank").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tanque al ${Math.round(p*100)}%">
+  <defs><linearGradient id="lq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C0C7D1" stop-opacity=".55"/><stop offset="1" stop-color="#2E3947"/></linearGradient>
+  <clipPath id="cl"><rect x="10" y="${top}" width="80" height="${h}" rx="16"/></clipPath></defs>
+  <rect x="34" y="4" width="32" height="12" rx="4" fill="none" stroke="#C0C7D1" stroke-width="2.4"/>
+  <g clip-path="url(#cl)"><rect x="0" y="${lvl}" width="${W}" height="${H}" fill="url(#lq)"><animate attributeName="y" from="${bot}" to="${lvl}" dur=".45s" fill="freeze"/></rect></g>
+  <line x1="12" x2="88" y1="${full}" y2="${full}" stroke="#C0C7D1" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <line x1="10" x2="90" y1="${lvl}" y2="${lvl}" stroke="#7CFF3D" stroke-width="2.4"/>
+  <circle cx="50" cy="${lvl}" r="4.5" fill="#7CFF3D"/>
+  <rect x="10" y="${top}" width="80" height="${h}" rx="16" fill="none" stroke="#FFFFFF" stroke-width="2.4"/></svg>`;
+}
+function show(t){
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
+  ["lote","mezclar","productos","historial"].forEach(x=>$("#t-"+x).hidden=x!==t);
+  $(".bar").hidden=t!=="lote";
+  if(t==="mezclar")renderMix();if(t==="productos")renderLib();if(t==="historial")renderHist();
+  window.scrollTo(0,0);
+}
+function renderHist(){
+  $("#hist").innerHTML=hist.length?hist.map((h,i)=>`<li style="display:block"><div class="row" style="justify-content:space-between;align-items:flex-start"><div style="flex:1"><div class="t">${esc(h.lote||"Sin lote")}</div><div class="s">${esc(h.fecha)}${h.piloto?" · "+esc(h.piloto):""}</div><div class="d">${fmt(h.ha,2)} ha · ${fmt(h.tot,1)} L caldo</div></div><div class="row" style="flex:none"><button class="btn sec" data-copy="${i}" style="padding:10px 14px;min-height:42px">Copiar</button><button class="link del" data-hrm="${i}">Borrar</button></div></div><div class="d" style="margin-top:6px;color:var(--mute)">${h.items.map(x=>esc(x.name)+": "+esc(x.total)).join(" · ")}</div></li>`).join(""):`<li class="empty">Aquí quedan las aplicaciones que guarde desde la pestaña Mezclar.</li>`;
+}
+function histText(h){return`TECHNOVA · Aplicación con dron\n${h.fecha} · ${h.lote||"Sin lote"}${h.piloto?" · Piloto: "+h.piloto:""}\n${fmt(h.ha,2)} ha · ${fmt(h.lha,1)} L/ha · ${fmt(h.tot,1)} L de caldo\nMezclas: ${h.plan}\n`+h.items.map(x=>`- ${x.name} (${x.form}): ${x.total}`).join("\n")}
+
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.t)});
+$("#goMix").onclick=()=>show("mezclar");
+["lote","piloto","ha","lha","lmez"].forEach(k=>{const el=$("#"+k);el.value=job[k]??"";el.addEventListener("input",()=>{job[k]=el.value;updateOut();done={}})});
+$("#items").addEventListener("input",e=>{const p=e.target.closest(".prod"),f=e.target.dataset.f;if(!p||!f)return;const it=job.items.find(x=>x.id===p.dataset.id);it[f]=e.target.value;if(f==="form"&&/Coadyuvante/.test(e.target.value)){it.tipo="Coadyuvante";if(it.por==="ha")it.por="L";renderItems();return}updateOut();done={}});
+$("#items").addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const id=b.closest(".prod").dataset.id;const it=job.items.find(x=>x.id===id);
+  if(b.dataset.act==="del"){job.items=job.items.filter(x=>x.id!==id);renderItems();done={}}
+  else{if(!it.name){toast("Escriba el nombre primero");return}const ex=lib.find(x=>x.name.toLowerCase()===it.name.toLowerCase());const rec={id:ex?ex.id:uid(),name:it.name,form:it.form,tipo:it.tipo,dose:it.dose,unit:it.unit,por:it.por};lib=ex?lib.map(x=>x.id===ex.id?rec:x):lib.concat(rec);save("lib",lib);renderLibSelect();toast(ex?"Producto actualizado":"Guardado en mis productos")}});
+$("#addNew").onclick=()=>{job.items.push({id:uid(),name:"",form:"",tipo:"Insecticida",dose:"",unit:"cc",por:"ha"});renderItems();const ins=document.querySelectorAll('.prod [data-f=name]');ins[ins.length-1]?.focus()};
+$("#addLib").onchange=e=>{const p=lib.find(x=>x.id===e.target.value);if(p){job.items.push({...p,id:uid()});renderItems();toast(p.name+" agregado")}e.target.value=""};
+$("#lib").addEventListener("click",e=>{const a=e.target.closest("[data-add]"),r=e.target.closest("[data-rm]");
+  if(a){const p=lib.find(x=>x.id===a.dataset.add);job.items.push({...p,id:uid()});renderItems();toast(p.name+" agregado a la mezcla")}
+  if(r){if(r.dataset.sure){lib=lib.filter(x=>x.id!==r.dataset.rm);save("lib",lib);renderLib()}else{r.dataset.sure=1;r.textContent="¿Seguro?"}}});
+$("#mixChips").addEventListener("click",e=>{const b=e.target.closest("[data-mix]");if(b){mixIdx=+b.dataset.mix;renderMix()}});
+$("#steps").addEventListener("click",e=>{const li=e.target.closest("[data-step]");if(!li)return;const k="m"+mixIdx;done[k][li.dataset.step]=!done[k][li.dataset.step];renderMix()});
+$("#resetMix").onclick=()=>{done["m"+mixIdx]={};renderMix()};
+$("#nextMix").onclick=()=>{const c=calc();if(mixIdx<c.mixes.length-1){mixIdx++;renderMix();window.scrollTo(0,0)}else toast("Era la última mezcla")};
+$("#saveApp").onclick=()=>{const c=calc();if(!(c.tot>0)){toast("Faltan datos del lote");return}
+  const d=new Date();const h={fecha:d.toLocaleDateString("es-CO")+" "+d.toLocaleTimeString("es-CO",{hour:"2-digit",minute:"2-digit"}),lote:job.lote,piloto:job.piloto,ha:c.ha,lha:c.lha,tot:c.tot,plan:planText(c.mixes),items:c.items.filter(i=>i.d>0).map(i=>({name:i.name,form:i.form,tipo:i.tipo,dose:i.dose+" "+i.unit+" "+(POR.find(p=>p[0]===i.por)||POR[0])[1],total:amtFmt(i.total,i.unit)}))};
+  hist.unshift(h);save("hist",hist);toast("Aplicación guardada")};
+$("#hist").addEventListener("click",async e=>{const c=e.target.closest("[data-copy]"),r=e.target.closest("[data-hrm]");
+  if(c){try{await navigator.clipboard.writeText(histText(hist[+c.dataset.copy]));toast("Copiado: péguelo en WhatsApp")}catch(err){toast("No se pudo copiar")}}
+  if(r){if(r.dataset.sure){hist.splice(+r.dataset.hrm,1);save("hist",hist);renderHist()}else{r.dataset.sure=1;r.textContent="¿Seguro?"}}});
+$("#csv").onclick=()=>{if(!hist.length){toast("No hay aplicaciones");return}
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const rows=[["Fecha","Lote","Piloto","Hectareas","L/ha","Caldo total L","Mezclas","Producto","Formulacion","Tipo","Dosis","Total"]];
+  hist.forEach(h=>h.items.forEach(i=>rows.push([h.fecha,h.lote,h.piloto,h.ha,h.lha,Math.round(h.tot*10)/10,h.plan,i.name,i.form,i.tipo,i.dose,i.total])));
+  const blob=new Blob(["﻿"+rows.map(r=>r.map(q).join(";")).join("\n")],{type:"text/csv"});
+  const a=$("#csvLink");a.href=URL.createObjectURL(blob);a.download="aplicaciones-technova.csv";a.click()};
+
+function net(){const on=navigator.onLine;const n=$("#net");n.querySelector("span").textContent=on?"En línea":"Sin señal · local";n.classList.toggle("off",!on)}
+addEventListener("online",net);addEventListener("offline",net);net();
+
+const USERS=[
+ {n:"Nicolás Camacho",h:"bed9d45b57a6745e502bc9b1c4901ebd48f954e624259ca03c337ba7b5751da6",admin:true},
+ {n:"Luis Rodríguez",h:"c625fd0cbbabf676edfca5fdc926eac75b0bd8e457f2c97bb7bd15f41a9e0f15"}];
+async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function unlock(u){$("#lock").hidden=true;$("#whoName").textContent="Sesión: "+u.n;if(!job.piloto){job.piloto=u.n;$("#piloto").value=u.n;save("job",job)}}
+const saved=load("auth",null),su=saved&&USERS.find(u=>u.h===saved.h);
+if(su)unlock(su);else{try{localStorage.removeItem("tn_auth")}catch(e){}$("#lock").hidden=false;setTimeout(()=>$("#code").focus(),100)}
+$("#lockForm").addEventListener("submit",async e=>{e.preventDefault();const c=$("#code").value.replace(/\D/g,"");let h="";try{h=await sha("tn-mezclas:"+c)}catch(err){$("#lockErr").textContent="Este navegador no permite verificar el código.";return}
+  const u=USERS.find(x=>x.h===h);if(!u){$("#lockErr").textContent="Código incorrecto.";$("#code").select();return}
+  save("auth",{h:u.h});unlock(u)});
+$("#logout").onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="¿Seguro? Toque otra vez";return}try{localStorage.removeItem("tn_auth")}catch(err){}location.reload()};
+
+renderItems();renderLibSelect();
+try{if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register("sw.js")}catch(e){}
+}
+</script>
+</body>
+</html>
